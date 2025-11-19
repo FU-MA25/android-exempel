@@ -11,15 +11,10 @@ import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), FirstFragment.FirstFragmentListener {
 
     private lateinit var viewPager: ViewPager2
-    private lateinit var bottomPager: ViewPager2
-
     private lateinit var tabBar: TabLayout
-    private lateinit var tabBottom: TabLayout
-
-    private lateinit var inputField: EditText
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -27,21 +22,13 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         viewPager = findViewById(R.id.vp_pager)
-        bottomPager = findViewById(R.id.vp_pager_bottom)
         tabBar = findViewById(R.id.tab_navigation)
-        tabBottom = findViewById(R.id.bottom_navigation)
-        inputField = findViewById(R.id.et_input)
-        val sendButton = findViewById<Button>(R.id.btn_send)
+
 
         val adapter = MyPagerAdapter(this)
-        val bottomAdapter = MyPagerAdapter(this)
 
         viewPager.adapter = adapter
-        bottomPager.adapter = bottomAdapter
-
         viewPager.offscreenPageLimit = adapter.itemCount
-        bottomPager.offscreenPageLimit = bottomAdapter.itemCount
-
 
 
         TabLayoutMediator(tabBar,viewPager){ tab, position ->
@@ -54,23 +41,16 @@ class MainActivity : AppCompatActivity() {
 
         }.attach()
 
-        TabLayoutMediator(tabBottom,bottomPager){ tab, position ->
-            tab.text = when(position){
-                0 -> "första"
-                1 -> "andra"
-                2 -> "tredje"
-                else -> ""
-            }
-
-        }.attach()
-
-
-        sendButton.setOnClickListener {
-            val  message= inputField.text.toString()
-
-            adapter.thirdFragment.updateMessage(message)
-            bottomAdapter.thirdFragment.updateMessage(message.reversed())
-        }
 
     }
+
+    override fun FirstFragmentButtonPressed(message: String) {
+
+        val frag3 = supportFragmentManager.findFragmentByTag("f2") as ThirdFragment?
+
+        frag3?.updateMessage(message)
+
+    }
+
+
 }
