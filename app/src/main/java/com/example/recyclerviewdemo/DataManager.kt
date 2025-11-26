@@ -2,7 +2,7 @@ package com.example.recyclerviewdemo
 
 import android.util.Log
 
-object DataManager {
+class DataManager {
 
     val employees = mutableListOf<Employee>()
 

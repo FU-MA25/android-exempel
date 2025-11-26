@@ -7,13 +7,23 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.recyclerviewdemo.databinding.ListItemEmployeeBinding
 
-class EmployeeRecyclerAdapter(val employees: List<Employee>, val onItemLongClick:(id:Int) -> Unit, val onItemClick: (Employee) -> Unit) : RecyclerView.Adapter<EmployeeRecyclerAdapter.EmployeeViewHolder>(){
+class EmployeeRecyclerAdapter( val onItemLongClick:(Employee) -> Unit, val onItemClick: (Employee) -> Unit) : RecyclerView.Adapter<EmployeeRecyclerAdapter.EmployeeViewHolder>(){
+
+    private var employees = emptyList<Employee>()
+
+
     override fun onCreateViewHolder(
         parent: ViewGroup,
         viewType: Int
     ): EmployeeViewHolder {
        val binding = ListItemEmployeeBinding.inflate(LayoutInflater.from(parent.context),parent,false)
         return EmployeeViewHolder(binding)
+    }
+
+
+    fun submitList(employeeList: List<Employee>){
+        employees = employeeList
+        notifyDataSetChanged()
     }
 
     override fun onBindViewHolder(
@@ -32,7 +42,7 @@ class EmployeeRecyclerAdapter(val employees: List<Employee>, val onItemLongClick
 
         holder.binding.root.setOnLongClickListener {
 
-            onItemLongClick(employee.id)
+            onItemLongClick(employee)
             true
         }
 

@@ -5,6 +5,7 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.lifecycle.ViewModelProvider
 import com.example.recyclerviewdemo.databinding.FragmentEditBinding
 
 
@@ -14,11 +15,15 @@ class EditFragment : Fragment() {
     // TODO: Rename and change types of parameters
     private var employeeId: Int? = null
 
+    lateinit var viewModel: EmployeeViewModel
 
     lateinit var binding: FragmentEditBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        viewModel = ViewModelProvider(requireActivity())[EmployeeViewModel::class.java]
+
+
         arguments?.let {
             employeeId = it.getInt(ARG_ID)
 
@@ -55,9 +60,9 @@ class EditFragment : Fragment() {
             val salary = binding.etSalary.text.toString().toDoubleOrNull() ?: 0.0
 
             if(employeeId == -1){
-                DataManager.addEmployee(name,age, salary)
+                viewModel.addEmployee(name,age, salary)
             } else if(employeeId != null){
-                DataManager.updateEmployee(employeeId!!,name,age,salary)
+                viewModel.updateEmployee(employeeId!!,name,age,salary)
             }
 
             requireActivity().supportFragmentManager.popBackStack()
@@ -65,7 +70,7 @@ class EditFragment : Fragment() {
     }
 
     fun loadTextFields(id: Int){
-        val employee = DataManager.getEmployee(id)
+        val employee = viewModel.getEmployee(id)
         binding.etName.setText(employee?.name)
         binding.etSalary.setText(employee?.salary.toString())
         binding.etAge.setText(employee?.age.toString())

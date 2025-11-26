@@ -1,5 +1,6 @@
 package com.example.recyclerviewdemo
 
+import android.app.AlertDialog
 import android.content.Context
 import android.os.Bundle
 import android.util.Log
@@ -7,42 +8,37 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.recyclerviewdemo.databinding.FragmentRecyclerBinding
 
 
 class RecyclerFragment : Fragment() {
 
-    interface RecyclerFragListener{
-        fun addButtonClick()
-        fun itemClick(id:Int)
-    }
+
 
     lateinit var binding: FragmentRecyclerBinding
 
     lateinit var adapter: EmployeeRecyclerAdapter
-    var ownerActivity: RecyclerFragListener? = null
 
-    override fun onAttach(context: Context) {
-        super.onAttach(context)
-        try {
-            ownerActivity = context as RecyclerFragListener
-            Log.i("SOUT","RecyclerFragListener implemented successfully!")
-        } catch (e: Exception){
-            Log.e("SOUT","FAILED: RecyclerFragListener NOT implemented: ${e.message}")
-        }
-    }
+
+    lateinit var viewModel : EmployeeViewModel
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        adapter = EmployeeRecyclerAdapter(DataManager.employees,{
+        viewModel = ViewModelProvider(requireActivity())[EmployeeViewModel::class.java]
 
-            DataManager.deleteEmployee(it)
-            adapter.notifyDataSetChanged()
+        adapter = EmployeeRecyclerAdapter({ employee->
+
+           showDeleteDialog(employee)
         },{ employee ->
-            ownerActivity?.itemClick(employee.id)
+            parentFragmentManager.beginTransaction().apply {
+                replace(R.id.fc_main, EditFragment.newInstance(employee.id))
+                addToBackStack(null)
+                commit()
+             }
         })
     }
     override fun onCreateView(
@@ -62,11 +58,30 @@ class RecyclerFragment : Fragment() {
         binding.rvEmployees.adapter = adapter
 
         binding.fabAdd.setOnClickListener {
-            ownerActivity?.addButtonClick()
+           parentFragmentManager.beginTransaction().apply {
+               replace(R.id.fc_main, EditFragment.newInstance(-1))
+               addToBackStack(null)
+               commit()
+           }
 
         }
 
+        viewModel.employee.observe(viewLifecycleOwner){
+            list ->
+            adapter.submitList(list)
+        }
 
+
+    }
+
+    fun showDeleteDialog(employee:Employee){
+        AlertDialog.Builder(requireActivity())
+            .setTitle("Delete Employee")
+            .setMessage("vill du radera användaren ${employee.name}")
+            .setPositiveButton("Delete"){ a,b ->
+                viewModel.deleteEmployee(employee.id)
+            }.setNegativeButton("Cancel", null)
+                .show()
     }
 
     override fun onResume() {
