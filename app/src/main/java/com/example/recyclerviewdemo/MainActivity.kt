@@ -26,4 +26,12 @@ class MainActivity : AppCompatActivity(), RecyclerFragment.RecyclerFragListener 
             commit()
         }
     }
+
+    override fun itemClick(id: Int) {
+        supportFragmentManager.beginTransaction().apply {
+            replace(R.id.fc_main, EditFragment.newInstance(id))
+            addToBackStack(null)
+            commit()
+        }
+    }
 }

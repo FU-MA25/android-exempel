@@ -39,6 +39,11 @@ class EditFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+
+        if(employeeId != -1 && employeeId != null){
+            loadTextFields(employeeId!!)
+        }
+
         binding.btnCancel.setOnClickListener {
             requireActivity().supportFragmentManager.popBackStack()
         }
@@ -51,11 +56,21 @@ class EditFragment : Fragment() {
 
             if(employeeId == -1){
                 DataManager.addEmployee(name,age, salary)
+            } else if(employeeId != null){
+                DataManager.updateEmployee(employeeId!!,name,age,salary)
             }
 
             requireActivity().supportFragmentManager.popBackStack()
         }
     }
+
+    fun loadTextFields(id: Int){
+        val employee = DataManager.getEmployee(id)
+        binding.etName.setText(employee?.name)
+        binding.etSalary.setText(employee?.salary.toString())
+        binding.etAge.setText(employee?.age.toString())
+    }
+
 
     companion object {
 

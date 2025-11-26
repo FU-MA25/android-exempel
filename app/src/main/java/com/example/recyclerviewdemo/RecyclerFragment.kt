@@ -15,6 +15,7 @@ class RecyclerFragment : Fragment() {
 
     interface RecyclerFragListener{
         fun addButtonClick()
+        fun itemClick(id:Int)
     }
 
     lateinit var binding: FragmentRecyclerBinding
@@ -36,7 +37,13 @@ class RecyclerFragment : Fragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        adapter = EmployeeRecyclerAdapter(DataManager.employees)
+        adapter = EmployeeRecyclerAdapter(DataManager.employees,{
+
+            DataManager.deleteEmployee(it)
+            adapter.notifyDataSetChanged()
+        },{ employee ->
+            ownerActivity?.itemClick(employee.id)
+        })
     }
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -58,6 +65,7 @@ class RecyclerFragment : Fragment() {
             ownerActivity?.addButtonClick()
 
         }
+
 
     }
 

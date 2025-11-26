@@ -1,5 +1,7 @@
 package com.example.recyclerviewdemo
 
+import android.util.Log
+
 object DataManager {
 
     val employees = mutableListOf<Employee>()
@@ -24,6 +26,20 @@ object DataManager {
 
     fun getEmployee(id:Int): Employee?{
         return employees.find { it.id == id }
+    }
+
+    fun updateEmployee(id:Int, name:String,age:Int,salary:Double){
+        val index = employees.indexOfFirst { employee -> employee.id == id }
+        if (index != -1){
+            employees[index].name = name
+            employees[index].age = age
+            employees[index].salary = salary
+        }
+    }
+
+    fun deleteEmployee(id:Int){
+
+        employees.removeIf { employee -> employee.id == id }
     }
 
 }

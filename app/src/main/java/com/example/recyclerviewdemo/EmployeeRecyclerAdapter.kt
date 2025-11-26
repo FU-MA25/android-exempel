@@ -1,12 +1,13 @@
 package com.example.recyclerviewdemo
 
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.recyclerviewdemo.databinding.ListItemEmployeeBinding
 
-class EmployeeRecyclerAdapter(val employees: List<Employee>) : RecyclerView.Adapter<EmployeeRecyclerAdapter.EmployeeViewHolder>(){
+class EmployeeRecyclerAdapter(val employees: List<Employee>, val onItemLongClick:(id:Int) -> Unit, val onItemClick: (Employee) -> Unit) : RecyclerView.Adapter<EmployeeRecyclerAdapter.EmployeeViewHolder>(){
     override fun onCreateViewHolder(
         parent: ViewGroup,
         viewType: Int
@@ -25,7 +26,19 @@ class EmployeeRecyclerAdapter(val employees: List<Employee>) : RecyclerView.Adap
         holder.binding.tvSalary.text = "salary: ${employee.salary}"
         holder.binding.tvAge.text = "age: ${employee.age}"
 
+        holder.binding.root.setOnClickListener {
+           onItemClick(employee)
+        }
+
+        holder.binding.root.setOnLongClickListener {
+
+            onItemLongClick(employee.id)
+            true
+        }
+
     }
+
+
 
     override fun getItemCount(): Int {
        return employees.size
