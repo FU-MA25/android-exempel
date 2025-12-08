@@ -13,7 +13,7 @@ private const val ARG_ID = "id"
 
 class EditFragment : Fragment() {
     // TODO: Rename and change types of parameters
-    private var employeeId: Int? = null
+    private var employeeId: String? = null
 
     lateinit var viewModel: EmployeeViewModel
 
@@ -25,7 +25,7 @@ class EditFragment : Fragment() {
 
 
         arguments?.let {
-            employeeId = it.getInt(ARG_ID)
+            employeeId = it.getString(ARG_ID)
 
         }
     }
@@ -45,7 +45,7 @@ class EditFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
 
-        if(employeeId != -1 && employeeId != null){
+        if(employeeId != null && employeeId != null){
             loadTextFields(employeeId!!)
         }
 
@@ -59,7 +59,7 @@ class EditFragment : Fragment() {
             val age = binding.etAge.text.toString().toIntOrNull() ?: 0
             val salary = binding.etSalary.text.toString().toDoubleOrNull() ?: 0.0
 
-            if(employeeId == -1){
+            if(employeeId == null){
                 viewModel.addEmployee(name,age, salary)
             } else if(employeeId != null){
                 viewModel.updateEmployee(employeeId!!,name,age,salary)
@@ -69,7 +69,7 @@ class EditFragment : Fragment() {
         }
     }
 
-    fun loadTextFields(id: Int){
+    fun loadTextFields(id: String){
         val employee = viewModel.getEmployee(id)
         binding.etName.setText(employee?.name)
         binding.etSalary.setText(employee?.salary.toString())
@@ -81,10 +81,10 @@ class EditFragment : Fragment() {
 
 
         @JvmStatic
-        fun newInstance(id: Int) =
+        fun newInstance(id: String?) =
             EditFragment().apply {
                 arguments = Bundle().apply {
-                    putInt(ARG_ID, id)
+                    putString(ARG_ID, id)
 
                 }
             }

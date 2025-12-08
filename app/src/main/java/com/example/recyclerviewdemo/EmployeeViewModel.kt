@@ -6,33 +6,33 @@ import androidx.lifecycle.ViewModel
 
 class EmployeeViewModel : ViewModel(){
 
-    private val dataManager = DataManager()
+    private val dataManager = FirebaseManager()
 
-    private val _employees = MutableLiveData<List<Employee>>(dataManager.employees.toList())
-    val employee: LiveData<List<Employee>> = _employees
+
+    val employee: LiveData<MutableList<Employee>> = dataManager.employees
 
     private fun refresh(){
-        _employees.value = dataManager.employees.toList()
+//        _employees.value = dataManager.employees.toList()
     }
 
     fun addEmployee(name: String, age:Int, salary:Double){
         dataManager.addEmployee(name,age,salary)
-        refresh()
+//        refresh()
     }
 
 
-    fun updateEmployee(id: Int, name:String,age:Int,salary: Double){
+    fun updateEmployee(id: String, name:String,age:Int,salary: Double){
         dataManager.updateEmployee(id,name,age,salary)
-        refresh()
+//        refresh()
     }
 
-    fun getEmployee(id:Int): Employee?{
+    fun getEmployee(id:String): Employee?{
         return dataManager.getEmployee(id)
     }
 
-    fun deleteEmployee(id:Int){
+    fun deleteEmployee(id:String){
         dataManager.deleteEmployee(id)
-        refresh()
+//        refresh()
     }
 
 }
