@@ -4,6 +4,8 @@ import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.google.firebase.Firebase
+import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.auth
 import com.google.firebase.firestore.firestore
 
 class FirebaseManager {
@@ -14,6 +16,8 @@ class FirebaseManager {
 
     val employees: LiveData<MutableList<Employee>> get() = _employees
 
+    lateinit var currentUser: FirebaseUser
+
 
     init {
         addSnapshotListener()
@@ -21,7 +25,12 @@ class FirebaseManager {
 
     fun addSnapshotListener(){
 
-        db.collection("employees").addSnapshotListener { snapshot,  kanin ->
+        currentUser = Firebase.auth.currentUser ?: return
+
+        currentUser.email
+
+        db.collection("users").document(currentUser.uid).collection("employees").addSnapshotListener { snapshot,  kanin ->
+
 
             if (snapshot != null){
                 val tempList = mutableListOf<Employee>()
@@ -42,6 +51,7 @@ class FirebaseManager {
     }
 
     fun addEmployee(name:String, age: Int, salary:Double){
+        currentUser = Firebase.auth.currentUser ?: return
 
         val fields = mapOf(
             "name" to name,
@@ -49,7 +59,7 @@ class FirebaseManager {
             "salary" to salary
         )
 
-        db.collection("employees").add(fields).addOnSuccessListener { documentReference ->
+        db.collection("users").document(currentUser.uid).collection("employees").add(fields).addOnSuccessListener { documentReference ->
             Log.i("SOUT","added employee to database with id: " + documentReference.id)
         }.addOnFailureListener {
             Log.e("SOUT","failed to add employee to database, error: " + it.message)
@@ -64,13 +74,16 @@ class FirebaseManager {
     }
 
     fun updateEmployee(id:String, name:String,age:Int,salary:Double){
+
+        currentUser = Firebase.auth.currentUser ?: return
+
         val fields = mapOf(
             "name" to name,
             "age" to age,
             "salary" to salary
         )
 
-        db.collection("employees")
+        db.collection("users").document(currentUser.uid).collection("employees")
             .document(id)
             .update(fields).addOnSuccessListener { documentReference ->
             Log.i("SOUT","updated employee to database with id: $id")
@@ -80,7 +93,8 @@ class FirebaseManager {
     }
 
     fun deleteEmployee(id:String){
-        db.collection("employees").document(id).delete().addOnSuccessListener { documentReference ->
+        currentUser = Firebase.auth.currentUser ?: return
+        db.collection("users").document(currentUser.uid).collection("employees").document(id).delete().addOnSuccessListener { documentReference ->
             Log.i("SOUT","deleted employee to database with id: $id")
         }.addOnFailureListener {
             Log.e("SOUT","failed to delete employee to database, error: " + it.message)
