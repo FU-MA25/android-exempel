@@ -2,4 +2,5 @@
     <string name="app_name">RecyclerViewDemo</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="default_web_client_id">842336723814-hbmjai0q929m7h6cf9im9fekvp833mfe.apps.googleusercontent.com</string>
 </resources>
